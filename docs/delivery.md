@@ -1,10 +1,10 @@
 # Deliver a requirement
 
-Give Codex a request in this checkout, for example “Let me filter the library to offline videos. Back should clear the filter before exiting.” Alternatively, file a requirement using the GitHub template and ask Codex to implement its issue number. Filing a public issue alone cannot start an agent.
+Give Codex or Claude Code a request in this checkout, for example “Let me filter the library to offline videos. Back should clear the filter before exiting.” Alternatively, file a requirement using the GitHub template and ask the agent to implement its issue number. Filing a public issue alone cannot start an agent.
 
-1. Codex checks [architecture](architecture.md), posts a plan and records it in docs/changes/. Ask for “plan only” to pause before coding. Conflicts need a decision.
-2. Codex implements on a topic branch, verifies locally and opens a PR. The PR check validates a new change record and exercises the app offline. The check verifies structure. The human and AI reviewers assess the reasoning.
-3. Codex requests GitHub review with a PR comment and reports whether a review actually arrived. Review again after updates.
+1. The implementing agent checks [architecture](architecture.md), posts a plan and records it in docs/changes/. Ask for “plan only” to pause before coding. Conflicts need a decision.
+2. The agent implements on a topic branch, verifies locally and opens a PR. The PR check validates a new change record and exercises the app offline. The check verifies structure. The human and AI reviewers assess the reasoning.
+3. GitHub requests automatic Codex review for team PRs. The implementing agent checks the latest commit and posts `@codex review` if no review has started. It reports whether a review actually arrived. Review again after updates.
 4. A designated human reads the latest review, diff and CI results. In GitHub Actions, choose **Review deployments**, approve **human-review** and return to the PR to merge manually. This approval job deploys nothing. Reject it if evidence is missing. A new push starts a new run.
 
 ## One-time GitHub configuration
