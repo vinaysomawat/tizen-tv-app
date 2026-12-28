@@ -2,13 +2,27 @@
 
 ## What we can verify locally
 
-The six-tile home screen loads from disk. The Chrome suite blocks HTTP and HTTPS, checks for unexpected startup requests, plays the bundled MP4, and exercises Pause, Play, seek, loop, Back and failed streaming. Repeating playback three times checks that one video element remains and its source is released. It cannot prove that the TV decoder returned its memory.
+The six-tile home screen loads from disk. Run `npm test` with Chrome installed. Tests intercept network traffic, validate thumbnails and compare browser resource counters after 5 and 25 playback cycles. After forced garbage collection the test allows up to two extra listeners and ten extra nodes for browser bookkeeping. This catches steady per-visit growth. It cannot measure a TV’s native decoder or GPU memory.
 
-### Budget images by pixels
+### Legacy TV measurements
 
-The six JPEGs currently occupy 626,408 bytes. Five are 640 × 360 and one is 1280 × 720. If all decode at full resolution to four bytes per pixel, their pixel data totals 8,294,400 bytes (7.91 MiB). This is an estimate. GPU copies, video buffers and browser overhead are separate.
+The minimum target remains [Tizen 4.0, Chromium M56](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html). The following measurements are from desktop Chrome at 1920 × 1080 with the same local MP4 and test harness. The baseline is d6186e4.
 
-First optimization to evaluate on hardware: export the sunset poster at 640 × 360 and compare focus sharpness and peak memory. That would cut the estimated pixel footprint by 2,764,800 bytes (2.64 MiB). Check cropped artwork on the target resolution before replacing assets. [Samsung’s memory guide](https://developer.samsung.com/smarttv/develop/guides/web-app-memory-optimization-guide.html) explains decoded image size, bounded lists and media cleanup.
+| Metric | Baseline | Optimized |
+| --- | ---: | ---: |
+| Six JPEGs on disk | 626,408 bytes | 561,386 bytes |
+| Full-resolution decoded pixels at four bytes each | 7.91 MiB | 5.27 MiB |
+| Timeline mutations for 100 hidden timeupdate events | 201 | 0 |
+| JavaScript event listeners after 35 visits | 33 | 23 |
+| DOM nodes after 35 visits | 331 | 331 |
+
+The poster estimate excludes browser caches, alignment and GPU copies. Each thumbnail is limited to 640 × 360 and the six-tile home screen to 1,382,400 pixels. If the library grows, bound the visible window before raising that budget. See [Samsung’s memory guide](https://developer.samsung.com/smarttv/develop/guides/web-app-memory-optimization-guide.html).
+
+To repeat the longer profile, open the offline clip, wait for the controls to hide, count timeline mutations with MutationObserver during 100 synthetic timeupdate events and return to the grid. Repeat OK and Back 35 times, waiting for playback to advance and the video to reach HAVE_NOTHING on return. At cycles 5, 15, 25 and 35, wait 250 ms, collect garbage with Chrome DevTools and sample DOM counters and used JS heap. The optimized run held at 331 nodes and 23 listeners. Used heap settled at 1,398,888 bytes for both final samples. The baseline also stabilized, so this test did not demonstrate an existing growing JS leak.
+
+### Playback lifecycle
+
+The player pauses, removes the source and calls load() on Back, error or a switch away. On [visibility changes](https://developer.samsung.com/smarttv/develop/guides/fundamentals/multitasking.html) it keeps the position and play intent in memory, then reloads on return. A paused clip stays paused. Restoring a stream may need another network request and a seekable server. TVs that terminate the app instead of suspending it start fresh. Validate interruptions with physical hardware.
 
 ### Keep the first interaction responsive
 
