@@ -40,3 +40,7 @@ Use the actual package filename printed by the packaging command if it differs.
 ## Change the videos
 
 Edit the clips array in [app/clips.js](app/clips.js). Each tile uses a title, source label, duration, video URL or filename, and a local thumbnail in app/thumbs. The grid loads without contacting the video hosts. For a new host, add its HTTPS origin to [app/config.xml](app/config.xml) using an access element. Rebuild and reinstall to update the TV.
+
+## Request a change
+
+Describe the requirement to Codex in this repository. It will check the [architecture](docs/architecture.md), propose a plan, implement and test the change, open a PR and request Codex review. A human owns the merge. See [delivery and GitHub setup](docs/delivery.md) for activation, test commands and approval settings.
