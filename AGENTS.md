@@ -4,16 +4,16 @@ Follow this process for each implementation request in this repository. Answer q
 
 ## Before changing the app
 
-1. Read docs/architecture.md, inspect the affected code and tests, and check the working tree. Preserve unrelated work. Start a fresh codex/<short-name> branch from current origin/master for each independent change. Never push to master.
+1. Read CONTRIBUTING.md, docs/architecture.md and docs/performance.md, inspect the affected code and tests, and check the working tree. Preserve unrelated work. Start a fresh codex/<short-name> branch from current origin/master for each independent change. Never push to master.
 2. Restate the goal with observable acceptance criteria and exclusions. Check each affected architecture rule by ID. Classify the request as compatible, needs a decision, or blocked. Explain conflicts, options and tradeoffs. Ask for a decision before changing a constraint, adding permissions, collecting data or incurring costs.
-3. Present the plan in chat before implementation. Include the affected files, steps, tests, risks and rollback. For a compatible request, proceed after proposing the plan unless the requester asked to approve it first. Record the proposal in a new docs/changes/<short-name>.md using docs/change-template.md. Omit private chat details.
+3. Present the plan in chat before implementation. Include the affected files, steps, tests, risks and rollback. For a compatible request, proceed after proposing the plan unless the requester asked to approve it first. Write the feature spec before coding in a new docs/changes/<short-name>.md using docs/change-template.md. Omit private chat details.
 
 ## Implementation and delivery
 
 1. Implement the smallest complete change. Add regression coverage and update the architecture for agreed decisions. Run npm ci --ignore-scripts when dependencies are missing or changed, npm test, and git diff --check. Record actual results, untested criteria and hardware gaps in the change record. Keep secrets, personal network details and TV certificates out of git.
-2. Inspect the staged diff. Commit only related files. For a delivery request, push the topic branch and open a PR against master using the GitHub connector or authenticated CLI. Use .github/pull_request_template.md and link the change record. Respect local-only or no-publication instructions. Do not open duplicates on retry.
+2. Inspect the staged diff. Commit only related files. Run the committed-spec check in CONTRIBUTING.md against the PR base. For a delivery request, push the topic branch and open a PR against master using the GitHub connector or authenticated CLI. Use .github/pull_request_template.md and link the change record. Respect local-only or no-publication instructions. Do not open duplicates on retry.
 3. Check for a Codex review already running on the latest commit. Otherwise post a standalone PR comment containing `@codex review` using the connected account. Check CI, comments and review threads. A request alone is not a completed review. Resolve valid findings within scope, rerun checks and request fresh review after new commits. Describe unresolved issues or missing permissions explicitly.
-4. Return the PR link, checks, AI review status, remaining risks and a short human verification checklist. Stop at the PR. Never approve, merge, enable auto-merge, bypass protections or impersonate human sign-off. Only a human may make the final merge decision in GitHub.
+4. Return the PR link, checks, AI review status, remaining risks and a short human verification checklist. Stop at the PR. Never approve, merge, enable auto-merge, bypass protections or impersonate human sign-off. Only a human may make the final merge decision in GitHub. Leave signing, TV installation and deployment to the maintainer.
 
 ## Review guidelines
 
