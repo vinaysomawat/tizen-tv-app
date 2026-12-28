@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dusk Player</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <nav aria-label="Video library">
+    <header>
+      <img src="icon.png" alt="">DUSK
+      <h1>Video library</h1>
+      <div class="keys"><kbd>← ↑ ↓ →</kbd> Browse <kbd>OK</kbd> Play</div>
+    </header>
+    <div id="list"></div>
+    <template id="tile">
+      <button>
+        <img alt="">
+        <span class="caption"><strong></strong><small></small></span>
+        <span class="duration"></span>
+      </button>
+    </template>
+  </nav>
+  <video hidden muted loop playsinline></video>
+  <main hidden>
+    <header><img src="icon.png" alt="">DUSK</header>
+    <section>
+      <div id="status" role="status"></div>
+      <h1></h1>
+      <div class="timeline">
+        <span id="elapsed"></span>
+        <div class="track"><div id="progress"></div></div>
+        <span id="duration"></span>
+      </div>
+      <footer>
+        <kbd>OK</kbd><span id="action"></span><kbd>◀</kbd><kbd>▶</kbd>Seek 5s
+        <button id="back">← Library</button>
+      </footer>
+    </section>
+  </main>
+  <script src="clips.js"></script>
+  <script src="remote.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

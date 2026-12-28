@@ -1,0 +1,23 @@
+name: Product requirement
+description: Describe a change for Dusk Player
+title: "[Requirement] "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should the viewer be able to do?
+      placeholder: Resume a video from the last position using the TV remote.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How will we know it works?
+      description: Include expected behavior when offline or pressing Back.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints and exclusions
+      description: TV models, scope limits, privacy expectations or decisions to confirm.

@@ -24,3 +24,13 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Tizen web build
+/app/.buildResult/
+*.wgt
+*.p12
+*.pfx
+*.pem
+profiles.xml
+author-signature.xml
+signature1.xml

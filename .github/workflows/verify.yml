@@ -1,0 +1,50 @@
+name: Verify
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Dusk verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check change record
+        if: github.event_name == 'pull_request'
+        run: node tests/check-plan.cjs "${{ github.event.pull_request.base.sha }}"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  human:
+    name: Human sign-off
+    if: github.event_name == 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    environment: human-review
+    steps:
+      - name: Confirm the review environment is configured
+        env:
+          REVIEW_READY: ${{ vars.HUMAN_REVIEW_CONFIGURED }}
+        run: |
+          if [ "$REVIEW_READY" != "yes" ]; then
+            echo "::error::Configure required human reviewers for human-review first. See docs/delivery.md."
+            exit 1
+          fi
