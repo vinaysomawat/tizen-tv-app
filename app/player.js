@@ -8,10 +8,18 @@
   const panel = document.querySelector('main');
   const status = document.getElementById('status');
   const action = document.getElementById('action');
+  const elapsed = document.getElementById('elapsed');
+  const duration = document.getElementById('duration');
+  const progress = document.getElementById('progress');
   const columns = 3;
   let selected = 0;
   let timer;
-  let resume = false;
+  let suspended = false;
+  let resumePlaying = false;
+  let restoreAt = 0;
+  let session = 0;
+  let lastSecond = -1;
+  let lastDuration = -1;
 
   clips.forEach((clip, index) => {
     const button = tile.cloneNode(true);
@@ -19,10 +27,18 @@
     button.querySelector('strong').textContent = clip.title;
     button.querySelector('small').textContent = clip.source;
     button.querySelector('.duration').textContent = clip.duration;
-    button.onfocus = () => { selected = index; };
-    button.onclick = () => openClip(index);
+    button.value = index;
     grid.appendChild(button);
   });
+
+  // Two listeners cover the grid regardless of the number of clips.
+  grid.addEventListener('focus', event => {
+    if (event.target.tagName === 'BUTTON') selected = Number(event.target.value);
+  }, true);
+  grid.onclick = event => {
+    const button = event.target.closest('button');
+    if (button) openClip(Number(button.value));
+  };
 
   function move(offset) {
     const next = grid.children[selected + offset];
@@ -36,21 +52,32 @@
     panel.hidden = video.hidden = false;
     panel.classList.remove('hidden');
     panel.querySelector('h1').textContent = clip.title;
-    status.textContent = 'Loading';
-    action.textContent = 'Pause';
-    timeline(0, 0);
     video.setAttribute('aria-label', clip.title);
-    video.src = clip.url;
+    timeline(0, 0);
     play();
   }
 
-  function showLibrary() {
+  function loadClip(shouldPlay) {
+    status.textContent = 'Loading';
+    action.textContent = shouldPlay ? 'Pause' : 'Play';
+    video.preload = shouldPlay ? 'auto' : 'metadata';
+    video.src = clips[selected].url;
+  }
+
+  function releaseVideo() {
+    // Ignore promises from an interrupted play, even if a new clip is already open.
+    session++;
     clearTimeout(timer);
-    resume = false;
-    panel.hidden = video.hidden = true;
     video.pause();
     video.removeAttribute('src');
     video.load();
+  }
+
+  function showLibrary() {
+    panel.hidden = video.hidden = true;
+    suspended = false;
+    restoreAt = 0;
+    releaseVideo();
     library.hidden = false;
     grid.children[selected].focus();
   }
@@ -58,15 +85,22 @@
   function reveal() {
     clearTimeout(timer);
     panel.classList.remove('hidden');
+    refreshTimeline();
     if (!video.paused && !video.error) {
       timer = setTimeout(() => panel.classList.add('hidden'), 4000);
     }
   }
 
   function update() {
-    if (video.hidden) return;
-    status.textContent = video.error ? 'Video unavailable' : video.paused ? 'Paused' : 'Now playing';
-    action.textContent = video.error ? 'Retry' : video.paused ? 'Play' : 'Pause';
+    if (video.hidden || suspended || !video.hasAttribute('src')) return;
+    if (video.error) {
+      releaseVideo();
+      status.textContent = 'Video unavailable';
+      action.textContent = 'Retry';
+    } else {
+      status.textContent = video.paused ? 'Paused' : 'Now playing';
+      action.textContent = video.paused ? 'Play' : 'Pause';
+    }
     reveal();
   }
 
@@ -74,19 +108,28 @@
     return Math.floor(seconds / 60) + ':' + ('0' + Math.floor(seconds % 60)).slice(-2);
   }
 
-  function timeline(elapsed, duration) {
-    document.getElementById('elapsed').textContent = time(elapsed);
-    document.getElementById('duration').textContent = time(duration);
-    document.getElementById('progress').style.width = (duration ? 100 * elapsed / duration : 0) + '%';
+  function timeline(position, length) {
+    const second = Math.floor(position);
+    if (second !== lastSecond) elapsed.textContent = time(second);
+    if (length !== lastDuration) duration.textContent = time(length);
+    lastSecond = second;
+    lastDuration = length;
+    progress.style.transform = 'scaleX(' + (length ? position / length : 0) + ')';
+  }
+
+  function refreshTimeline() {
+    if (video.hidden || suspended || panel.classList.contains('hidden')) return;
+    if (Number.isFinite(video.duration)) timeline(video.currentTime, video.duration);
   }
 
   function play() {
-    if (video.error) {
-      status.textContent = 'Loading';
-      video.load();
-    }
+    if (suspended) return;
+    if (!video.hasAttribute('src')) loadClip(true);
+    const current = session;
     const result = video.play();
-    if (result) result.catch(update);
+    if (result) result.catch(() => {
+      if (current === session) update();
+    });
   }
 
   function toggle() {
@@ -120,15 +163,34 @@
 
   document.addEventListener('visibilitychange', () => {
     if (video.hidden) return;
-    if (document.hidden) {
-      resume = !video.paused;
-      video.pause();
-    } else if (resume) play();
+    if (document.hidden && !suspended && video.hasAttribute('src')) {
+      suspended = true;
+      resumePlaying = !video.paused && !video.error;
+      // Keep a pending seek if another interruption precedes loadedmetadata.
+      if (!restoreAt) restoreAt = video.currentTime;
+      releaseVideo();
+    } else if (!document.hidden && suspended) {
+      suspended = false;
+      panel.classList.remove('hidden');
+      if (resumePlaying) play();
+      else loadClip(false);
+    }
   });
   panel.onclick = event => event.target.id === 'back' ? showLibrary() : toggle();
   video.onplaying = video.onpause = video.onerror = update;
-  video.onloadedmetadata = video.ontimeupdate = () => {
-    if (Number.isFinite(video.duration)) timeline(video.currentTime, video.duration);
+  video.onloadedmetadata = () => {
+    if (video.hidden || suspended || !video.hasAttribute('src')) return;
+    if (restoreAt && Number.isFinite(video.duration)) {
+      try {
+        video.currentTime = Math.min(restoreAt, video.duration);
+      } catch (error) {
+        console.warn('Cannot restore playback position', error.message);
+      }
+    }
+    restoreAt = 0;
+    if (video.paused) update();
+    else refreshTimeline();
   };
+  video.ontimeupdate = refreshTimeline;
   grid.children[0].focus();
 })();
