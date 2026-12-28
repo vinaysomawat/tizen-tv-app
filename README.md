@@ -6,6 +6,16 @@ A vanilla JavaScript app for Samsung Tizen TVs with five online sample videos fr
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [agent instructions](AGENTS.md). A written request becomes a [feature spec](docs/change-template.md), a tested branch and a reviewed PR. See the [Phase 1 example](docs/changes/phase-one-guide.md) and [Samsung TV performance checklist](docs/performance.md). Only the maintainer approves, merges and deploys.
 
+### Use Claude Code
+
+From the repository root, run `claude auth login` if signed out, then start `claude`. [CLAUDE.md](CLAUDE.md) imports [AGENTS.md](AGENTS.md) using [Claude Code’s project instructions](https://code.claude.com/docs/en/memory). Edit the shared rules in AGENTS.md. Use `/memory` to inspect loaded instructions.
+
+Try this read-only first request.
+
+> Plan only. Check the architecture and propose a test for restoring focus after pressing Back. Do not change files or open a PR.
+
+To deliver a change, provide the requirement and ask for a PR. Use an authenticated GitHub integration or GitHub CLI for publishing. Both agents use the same tests, Codex review and human approval process.
+
 ## Preview
 
 Open [app/index.html](app/index.html) in Chrome. No build or server is required. Click a title or use the keyboard.
@@ -47,4 +57,4 @@ Edit the clips array in [app/clips.js](app/clips.js). Each tile uses a title, so
 
 ## Request a change
 
-Describe the requirement to Codex in this repository. It will check the [architecture](docs/architecture.md), propose a plan, implement and test the change, open a PR and request Codex review. A human owns the merge. See [delivery and GitHub setup](docs/delivery.md) for activation, test commands and approval settings.
+Describe the requirement to Codex or Claude Code in this repository. It will check the [architecture](docs/architecture.md), propose a plan, implement and test the change, open a PR and request Codex review. A human owns the merge. See [delivery and GitHub setup](docs/delivery.md) for activation, test commands and approval settings.
