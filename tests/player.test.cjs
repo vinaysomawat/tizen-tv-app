@@ -76,10 +76,17 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     await remote(19);
     assert.ok(await video.evaluate(v => v.paused));
     const start = await video.evaluate(v => v.currentTime);
+    // Allow several frames to pass so a broken Pause mapping fails.
+    await page.waitForTimeout(300);
+    assert.equal(await video.evaluate(v => v.currentTime), start);
+    await remote(415);
+    await page.waitForFunction(time => document.querySelector('video').currentTime > time + 0.2, start);
+    await remote(19);
+    const pausedAt = await video.evaluate(v => v.currentTime);
     await press('ArrowRight');
-    assert.ok(await video.evaluate(v => v.currentTime) >= start + 4.9);
+    assert.ok(await video.evaluate(v => v.currentTime) >= pausedAt + 4.9);
     await press('ArrowLeft');
-    assert.ok(await video.evaluate(v => v.currentTime) < start + 0.5);
+    assert.ok(await video.evaluate(v => v.currentTime) < pausedAt + 0.5);
     await video.evaluate(v => { v.currentTime = v.duration - 0.25; });
     await remote(10252);
     await page.waitForFunction(() => {
@@ -89,6 +96,19 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     await remote(10009);
     assert.ok(await video.evaluate(v => v.paused && !v.hasAttribute('src')));
     assert.ok(await tiles.nth(4).evaluate(el => el === document.activeElement));
+  });
+
+  await t.test('repeated playback releases the decoder source and restores focus', async () => {
+    for (let cycle = 0; cycle < 3; cycle++) {
+      await remote(13);
+      await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
+      assert.equal(await video.count(), 1);
+      await remote(10009);
+      await page.waitForFunction(() => document.querySelector('video').readyState === 0);
+      assert.ok(await video.evaluate(v => v.paused && !v.hasAttribute('src')));
+      assert.ok(await tiles.nth(4).evaluate(el => el === document.activeElement));
+    }
+    assert.deepEqual(requests, []);
   });
 
   await t.test('unavailable streams allow retry and return to library', async () => {

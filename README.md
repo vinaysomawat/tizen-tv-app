@@ -2,6 +2,10 @@
 
 A vanilla JavaScript app for Samsung Tizen TVs with five online sample videos from MDN and [SampleLib](https://samplelib.com/sample-mp4.html). Choose Neon Horizon for offline playback. Each selection loops and plays muted.
 
+## Contributor workflow
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [agent instructions](AGENTS.md). A written request becomes a [feature spec](docs/change-template.md), a tested branch and a reviewed PR. See the [Phase 1 example](docs/changes/phase-one-guide.md) and [Samsung TV performance checklist](docs/performance.md). Only the maintainer approves, merges and deploys.
+
 ## Preview
 
 Open [app/index.html](app/index.html) in Chrome. No build or server is required. Click a title or use the keyboard.
