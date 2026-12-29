@@ -23,18 +23,27 @@
   let lastSecond = -1;
   let lastDuration = -1;
 
-  clips.forEach((clip, index) => {
+  const buttons = clips.map((clip, index) => {
     const button = tile.cloneNode(true);
     button.querySelector('img').src = clip.thumbnail;
     button.querySelector('strong').textContent = clip.title;
     button.querySelector('small').textContent = clip.source;
     button.querySelector('.duration').textContent = clip.duration;
     button.value = index;
-    const row = topVideos.includes(clip) ? topTiles : libraryTiles;
-    row.appendChild(button);
+    const section = topVideos.includes(clip) ? topTiles : libraryTiles;
+    section.appendChild(button);
+    return button;
   });
   document.getElementById('top-videos').hidden = !topTiles.childElementCount;
-  const buttons = grid.querySelectorAll('button');
+
+  // Each flex container starts a new row, even after a partial row.
+  const rows = [];
+  [libraryTiles, topTiles].forEach(section => {
+    const tiles = Array.from(section.children);
+    for (let i = 0; i < tiles.length; i += columns) {
+      rows.push(tiles.slice(i, i + columns));
+    }
+  });
 
   // Two listeners cover the grid regardless of the number of clips.
   grid.addEventListener('focus', event => {
@@ -45,8 +54,14 @@
     if (button) openClip(Number(button.value));
   };
 
-  function move(offset) {
-    const next = buttons[selected + offset];
+  function move(dx, dy) {
+    const current = buttons[selected];
+    if (!current) return;
+    const row = rows.findIndex(items => items.includes(current));
+    const target = rows[row + dy];
+    if (!target) return;
+    const column = rows[row].indexOf(current);
+    const next = target[dy ? Math.min(column, target.length - 1) : column + dx];
     if (next) next.focus();
   }
 
@@ -151,10 +166,10 @@
   }
 
   const libraryKeys = {
-    left: () => selected % columns > 0 && move(-1),
-    right: () => selected % columns < columns - 1 && move(1),
-    up: () => move(-columns),
-    down: () => move(columns),
+    left: () => move(-1, 0),
+    right: () => move(1, 0),
+    up: () => move(0, -1),
+    down: () => move(0, 1),
     toggle: () => openClip(selected),
     play: () => openClip(selected),
     back: () => {
@@ -198,5 +213,5 @@
     else refreshTimeline();
   };
   video.ontimeupdate = refreshTimeline;
-  if (buttons.length) buttons[0].focus();
+  if (rows.length) rows[0][0].focus();
 })();

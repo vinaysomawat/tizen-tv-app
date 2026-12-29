@@ -221,12 +221,16 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     await remote(10009);
     assert.ok(await page.evaluate(() => window.exited));
   });
-  await t.test('missing picks leave ordinary tiles usable and an empty catalog allows Back', async () => {
-    const catalog = readFileSync(resolve(app, 'clips.js'), 'utf8');
-    let fixture = 'topVideos.length = 0;';
-    await page.route('**/clips.js', route => route.fulfill({
-      contentType: 'application/javascript', body: catalog + '\n' + fixture
-    }));
+
+  const catalog = readFileSync(resolve(app, 'clips.js'), 'utf8');
+  let fixture;
+  await page.route('**/clips.js', route => route.fulfill({
+    contentType: 'application/javascript', body: fixture
+  }));
+
+  await t.test('empty curation at startup keeps the complete offline library', async () => {
+    fixture = catalog.replace(/const topVideos = \[[\s\S]*?\];/, 'const topVideos = [];');
+    assert.notEqual(fixture, catalog);
     await page.reload();
     assert.equal(await page.getByRole('heading', { name: 'Top Videos' }).count(), 0);
     assert.equal(await tiles.count(), 6);
@@ -234,8 +238,46 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
     await remote(10009);
     assert.equal(await page.locator(':focus strong').textContent(), 'Neon Horizon');
+  });
 
-    fixture = 'clips.length = 0;';
+  await t.test('Right stops at a partial row even when catalog order matches display order', async () => {
+    fixture = catalog + '\nclips.splice(2, 1);';
+    await page.reload();
+    await remote(39);
+    await remote(39);
+    assert.equal(await page.locator(':focus strong').textContent(), 'City Road');
+    await remote(40);
+    assert.equal(await page.locator(':focus strong').textContent(), 'Neon Horizon');
+  });
+
+  await t.test('uneven sections follow visual rows and restore the reordered selection', async () => {
+    // Leave Flower and Passing Traffic above City Road, Neon Horizon and City Walk.
+    fixture = catalog + '\nclips.splice(2, 1); topVideos[0] = clips[1];';
+    await page.reload();
+    assert.deepEqual(await page.locator('#library-tiles strong').allTextContents(),
+      ['Flower in Bloom', 'Passing Traffic']);
+    const check = async (key, title) => {
+      await press('Arrow' + key);
+      assert.equal(await page.locator(':focus strong').textContent(), title, key);
+    };
+    await check('Right', 'Passing Traffic');
+    await check('Right', 'Passing Traffic');
+    await check('Down', 'Neon Horizon');
+    await check('Right', 'City Walk');
+    await check('Up', 'Passing Traffic');
+    await check('Down', 'Neon Horizon');
+    await check('Left', 'City Road');
+    await check('Left', 'City Road');
+    await remote(13);
+    await page.getByText('Video unavailable').waitFor();
+    assert.equal(await page.locator('main h1').textContent(), 'City Road');
+    await remote(10009);
+    assert.equal(await page.locator(':focus strong').textContent(), 'City Road');
+    await check('Up', 'Flower in Bloom');
+  });
+
+  await t.test('empty catalog ignores selection and allows Back', async () => {
+    fixture = catalog + '\nclips.length = 0;';
     await page.reload();
     assert.equal(await tiles.count(), 0);
     assert.equal(await page.getByRole('heading', { name: 'Top Videos' }).count(), 0);
