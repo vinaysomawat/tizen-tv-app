@@ -8,8 +8,14 @@ const types = {
   '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png'
 };
 
-http.createServer((req, res) => {
+function serve(live, req, res) {
   const url = req.url.split('?')[0];
+  if (live && (url === '/tv' || url === '/profiles.json')) {
+    const dashboard = url === '/tv';
+    res.setHeader('Content-Type', dashboard ? 'text/html; charset=utf-8' : 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.end(fs.readFileSync(path.join(__dirname, 'tools/tv', dashboard ? 'live.html' : 'profiles.json')));
+  }
   const name = url === '/' ? '/index.html' : url;
   const file = path.join(__dirname, 'app', name);
   const type = types[path.extname(file)];
@@ -33,4 +39,17 @@ http.createServer((req, res) => {
   }
   if (req.method === 'HEAD') return res.end();
   fs.createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
-}).listen(5173, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:5173/'));
+}
+
+function createPreview(live) {
+  return http.createServer((req, res) => serve(live, req, res));
+}
+
+if (require.main === module) {
+  const live = process.argv.includes('--tv');
+  const port = live ? 5174 : 5173;
+  createPreview(live).listen(port, '127.0.0.1', () => {
+    console.log('Preview at http://127.0.0.1:' + port + (live ? '/tv' : '/'));
+  });
+}
+module.exports = { createPreview };

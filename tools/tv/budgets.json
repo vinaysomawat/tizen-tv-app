@@ -1,0 +1,13 @@
+{
+  "scriptBytes": 102400,
+  "posterBytes": 5529600,
+  "cards": 18,
+  "players": 1,
+  "startupRequests": 0,
+  "nodeGrowth": 10,
+  "listenerGrowth": 2,
+  "heapGrowthBytes": 1048576,
+  "startupMs": 3000,
+  "focusP95Ms": 100,
+  "playbackMs": 3000
+}

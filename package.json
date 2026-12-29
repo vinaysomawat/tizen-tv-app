@@ -3,7 +3,13 @@
   "private": true,
   "scripts": {
     "dev": "node preview.cjs",
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "tv:generate": "node tools/tv/generate.cjs",
+    "tv:live": "node preview.cjs --tv",
+    "tv:preview": "node tools/tv/run.cjs preview",
+    "tv:memory": "node tools/tv/run.cjs memory",
+    "tv:audit": "node tools/tv/run.cjs audit",
+    "tv:verify": "npm run tv:memory && npm run tv:audit && npm run tv:preview"
   },
   "devDependencies": {
     "playwright-core": "1.61.1"
