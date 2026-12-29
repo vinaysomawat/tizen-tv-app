@@ -66,6 +66,19 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     assert.deepEqual(await page.evaluate(() => registered), ['MediaPlay', 'MediaPause', 'MediaPlayPause']);
   });
 
+  await t.test('Top Videos groups the curated row below the library', async () => {
+    const group = page.getByRole('group', { name: 'Top Videos' });
+    const heading = group.getByRole('heading', { name: 'Top Videos' });
+    assert.ok(await heading.isVisible());
+    assert.deepEqual(await group.locator('strong').allTextContents(),
+      ['Passing Traffic', 'Neon Horizon', 'City Walk']);
+    const label = await heading.boundingBox();
+    const above = await tiles.first().boundingBox();
+    const below = await group.locator('button').first().boundingBox();
+    assert.ok(above.y + above.height < label.y && label.y + label.height < below.y);
+    assert.equal(await page.locator(':focus strong').textContent(), 'Flower in Bloom');
+  });
+
   await t.test('four-way focus stays in bounds and Back restores the selected tile', async () => {
     for (const [key, index] of [['Left', 0], ['Down', 3], ['Right', 4], ['Up', 1], ['Right', 2], ['Right', 2], ['Left', 1], ['Down', 4]]) {
       await press('Arrow' + key);
@@ -206,6 +219,28 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     assert.ok(await video.evaluate(v => v.paused && !v.hasAttribute('src')));
     await page.click('#back');
     await remote(10009);
+    assert.ok(await page.evaluate(() => window.exited));
+  });
+  await t.test('missing picks leave ordinary tiles usable and an empty catalog allows Back', async () => {
+    const catalog = readFileSync(resolve(app, 'clips.js'), 'utf8');
+    let fixture = 'topVideos.length = 0;';
+    await page.route('**/clips.js', route => route.fulfill({
+      contentType: 'application/javascript', body: catalog + '\n' + fixture
+    }));
+    await page.reload();
+    assert.equal(await page.getByRole('heading', { name: 'Top Videos' }).count(), 0);
+    assert.equal(await tiles.count(), 6);
+    for (const code of [40, 39, 13]) await remote(code);
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
+    await remote(10009);
+    assert.equal(await page.locator(':focus strong').textContent(), 'Neon Horizon');
+
+    fixture = 'clips.length = 0;';
+    await page.reload();
+    assert.equal(await tiles.count(), 0);
+    assert.equal(await page.getByRole('heading', { name: 'Top Videos' }).count(), 0);
+    for (const code of [40, 13, 415, 10009]) await remote(code);
+    assert.ok(await video.isHidden());
     assert.ok(await page.evaluate(() => window.exited));
   });
   assert.deepEqual(errors, []);

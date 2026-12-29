@@ -3,6 +3,8 @@
 
   const library = document.querySelector('nav');
   const grid = document.getElementById('list');
+  const libraryTiles = document.getElementById('library-tiles');
+  const topTiles = document.getElementById('top-tiles');
   const tile = document.getElementById('tile').content.firstElementChild;
   const video = document.querySelector('video');
   const panel = document.querySelector('main');
@@ -28,8 +30,11 @@
     button.querySelector('small').textContent = clip.source;
     button.querySelector('.duration').textContent = clip.duration;
     button.value = index;
-    grid.appendChild(button);
+    const row = topVideos.includes(clip) ? topTiles : libraryTiles;
+    row.appendChild(button);
   });
+  document.getElementById('top-videos').hidden = !topTiles.childElementCount;
+  const buttons = grid.querySelectorAll('button');
 
   // Two listeners cover the grid regardless of the number of clips.
   grid.addEventListener('focus', event => {
@@ -41,11 +46,12 @@
   };
 
   function move(offset) {
-    const next = grid.children[selected + offset];
+    const next = buttons[selected + offset];
     if (next) next.focus();
   }
 
   function openClip(index) {
+    if (!clips[index]) return;
     selected = index;
     const clip = clips[index];
     library.hidden = true;
@@ -79,7 +85,7 @@
     restoreAt = 0;
     releaseVideo();
     library.hidden = false;
-    grid.children[selected].focus();
+    buttons[selected].focus();
   }
 
   function reveal() {
@@ -192,5 +198,5 @@
     else refreshTimeline();
   };
   video.ontimeupdate = refreshTimeline;
-  grid.children[0].focus();
+  if (buttons.length) buttons[0].focus();
 })();

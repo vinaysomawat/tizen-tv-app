@@ -13,7 +13,13 @@
       <h1>Video library</h1>
       <div class="keys"><kbd>← ↑ ↓ →</kbd> Browse <kbd>OK</kbd> Play</div>
     </header>
-    <div id="list"></div>
+    <div id="list">
+      <div id="library-tiles" class="tiles"></div>
+      <div id="top-videos" role="group" aria-labelledby="top-heading" hidden>
+        <h2 id="top-heading">Top Videos</h2>
+        <div id="top-tiles" class="tiles"></div>
+      </div>
+    </div>
     <template id="tile">
       <button>
         <img alt="">
