@@ -18,6 +18,8 @@ To deliver a change, provide the requirement and ask for a PR. Use an authentica
 
 ## Preview
 
+Use the [four shared Codex and Claude Code skills](docs/tv-skills.md) for feature development, TV preview, memory checks and performance audits. Run `npm run tv:live` for the [interactive remote](http://127.0.0.1:5174/tv) or `npm run tv:verify` for automated checks and a screenshot gallery.
+
 Open [app/index.html](app/index.html) in Chrome. No build or server is required. Click a title or use the keyboard.
 
 | TV remote | Desktop | Action |

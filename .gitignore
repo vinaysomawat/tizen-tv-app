@@ -38,3 +38,6 @@ signature1.xml
 # Personal Claude Code preferences
 /.claude/settings.local.json
 /CLAUDE.local.md
+
+# Local skill reports, screenshots and generated drafts
+/.tv-artifacts/

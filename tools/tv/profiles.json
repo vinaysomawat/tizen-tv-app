@@ -1,0 +1,6 @@
+{
+  "legacy-hd": { "width": 1280, "height": 720, "cpu": 6 },
+  "legacy-fhd": { "width": 1920, "height": 1080, "cpu": 4 },
+  "modern-fhd": { "width": 1920, "height": 1080, "cpu": 1 },
+  "layout-4k": { "width": 3840, "height": 2160, "cpu": 1 }
+}

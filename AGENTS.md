@@ -18,3 +18,7 @@ Codex and Claude Code share this policy. Follow this process for each implementa
 ## Review guidelines
 
 Compare the diff against the change record and docs/architecture.md. Check TV remote behavior, focus restoration, offline startup, video cleanup, URL permissions and test coverage. Flag privilege expansion, unsafe CI permissions, secret exposure and paths around human review. Cite the failing scenario and file for each actionable finding. Review only. Never approve or merge.
+
+## Local TV skills
+
+Use `tizen-code-generator` for widget features, `tv-live-preview` for layout and remote behavior, `memory-guard` for lifecycle and resource changes, and `performance-audit` for responsiveness. Follow [the shared guide](docs/tv-skills.md). For widget changes run `npm run tv:verify` after `npm test`, inspect affected screenshots and document any regressions or missing hardware checks. Keep drafts and reports local.
