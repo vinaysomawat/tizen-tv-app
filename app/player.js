@@ -3,6 +3,8 @@
 
   const library = document.querySelector('nav');
   const grid = document.getElementById('list');
+  const libraryTiles = document.getElementById('library-tiles');
+  const topTiles = document.getElementById('top-tiles');
   const tile = document.getElementById('tile').content.firstElementChild;
   const video = document.querySelector('video');
   const panel = document.querySelector('main');
@@ -21,14 +23,26 @@
   let lastSecond = -1;
   let lastDuration = -1;
 
-  clips.forEach((clip, index) => {
+  const buttons = clips.map((clip, index) => {
     const button = tile.cloneNode(true);
     button.querySelector('img').src = clip.thumbnail;
     button.querySelector('strong').textContent = clip.title;
     button.querySelector('small').textContent = clip.source;
     button.querySelector('.duration').textContent = clip.duration;
     button.value = index;
-    grid.appendChild(button);
+    const section = topVideos.includes(clip) ? topTiles : libraryTiles;
+    section.appendChild(button);
+    return button;
+  });
+  document.getElementById('top-videos').hidden = !topTiles.childElementCount;
+
+  // Each flex container starts a new row, even after a partial row.
+  const rows = [];
+  [libraryTiles, topTiles].forEach(section => {
+    const tiles = Array.from(section.children);
+    for (let i = 0; i < tiles.length; i += columns) {
+      rows.push(tiles.slice(i, i + columns));
+    }
   });
 
   // Two listeners cover the grid regardless of the number of clips.
@@ -40,12 +54,19 @@
     if (button) openClip(Number(button.value));
   };
 
-  function move(offset) {
-    const next = grid.children[selected + offset];
+  function move(dx, dy) {
+    const current = buttons[selected];
+    if (!current) return;
+    const row = rows.findIndex(items => items.includes(current));
+    const target = rows[row + dy];
+    if (!target) return;
+    const column = rows[row].indexOf(current);
+    const next = target[dy ? Math.min(column, target.length - 1) : column + dx];
     if (next) next.focus();
   }
 
   function openClip(index) {
+    if (!clips[index]) return;
     selected = index;
     const clip = clips[index];
     library.hidden = true;
@@ -79,7 +100,7 @@
     restoreAt = 0;
     releaseVideo();
     library.hidden = false;
-    grid.children[selected].focus();
+    buttons[selected].focus();
   }
 
   function reveal() {
@@ -145,10 +166,10 @@
   }
 
   const libraryKeys = {
-    left: () => selected % columns > 0 && move(-1),
-    right: () => selected % columns < columns - 1 && move(1),
-    up: () => move(-columns),
-    down: () => move(columns),
+    left: () => move(-1, 0),
+    right: () => move(1, 0),
+    up: () => move(0, -1),
+    down: () => move(0, 1),
     toggle: () => openClip(selected),
     play: () => openClip(selected),
     back: () => {
@@ -192,5 +213,5 @@
     else refreshTimeline();
   };
   video.ontimeupdate = refreshTimeline;
-  grid.children[0].focus();
+  if (rows.length) rows[0][0].focus();
 })();

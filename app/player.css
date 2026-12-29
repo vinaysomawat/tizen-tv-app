@@ -26,7 +26,7 @@ nav {
   padding: 0 4.8vw 3vw;
   background: radial-gradient(ellipse at top left, #27192d, #101018 60%);
 }
-nav header { position: static; height: 9vw; font-size: 1.65vw; }
+nav header { position: static; height: 7.2vw; font-size: 1.65vw; }
 nav h1 {
   font-size: 2vw;
   letter-spacing: -.035em;
@@ -37,12 +37,13 @@ nav h1 {
 .keys { margin-left: auto; font: 1.25vw Arial, sans-serif; letter-spacing: normal; color: #ddd9e5; }
 .keys kbd { margin-left: 1.4vw; color: white; }
 button { color: white; background: rgba(255,255,255,.09); cursor: pointer; border: 0; border-radius: .8vw; }
-#list { display: flex; flex-wrap: wrap; margin: 0 -.9vw; }
+nav h2 { margin: 0 0 1.2vw; font-size: 1.9vw; letter-spacing: -.035em; }
+.tiles { display: flex; flex-wrap: wrap; margin: 0 -.9vw; }
 #list button {
   position: relative;
   width: 31.33%;
-  margin: 0 1% 2vw;
-  height: 19.8vw;
+  margin: 0 1% 1.6vw;
+  height: 19vw;
   padding: 0;
   overflow: hidden;
   text-align: left;

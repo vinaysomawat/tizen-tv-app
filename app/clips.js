@@ -6,6 +6,13 @@ function streetClip(title, seconds, duration) {
   };
 }
 
+const passingTraffic = streetClip('Passing Traffic', 15, '0:15');
+const neonHorizon = {
+  title: 'Neon Horizon', source: 'Offline', duration: '0:20',
+  url: 'horizon.mp4', thumbnail: 'thumbs/sunset.jpg'
+};
+const cityWalk = streetClip('City Walk', 30, '0:30');
+
 const clips = [
   {
     title: 'Flower in Bloom', source: 'MDN', duration: '0:05',
@@ -14,10 +21,8 @@ const clips = [
   },
   streetClip('City Road', 5, '0:05'),
   streetClip('Buses by the Park', 10, '0:10'),
-  streetClip('Passing Traffic', 15, '0:15'),
-  {
-    title: 'Neon Horizon', source: 'Offline', duration: '0:20',
-    url: 'horizon.mp4', thumbnail: 'thumbs/sunset.jpg'
-  },
-  streetClip('City Walk', 30, '0:30')
+  passingTraffic, neonHorizon, cityWalk
 ];
+
+// Membership only. Each section follows catalog order.
+const topVideos = [passingTraffic, neonHorizon, cityWalk];

@@ -66,6 +66,19 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     assert.deepEqual(await page.evaluate(() => registered), ['MediaPlay', 'MediaPause', 'MediaPlayPause']);
   });
 
+  await t.test('Top Videos groups the curated row below the library', async () => {
+    const group = page.getByRole('group', { name: 'Top Videos' });
+    const heading = group.getByRole('heading', { name: 'Top Videos' });
+    assert.ok(await heading.isVisible());
+    assert.deepEqual(await group.locator('strong').allTextContents(),
+      ['Passing Traffic', 'Neon Horizon', 'City Walk']);
+    const label = await heading.boundingBox();
+    const above = await tiles.first().boundingBox();
+    const below = await group.locator('button').first().boundingBox();
+    assert.ok(above.y + above.height < label.y && label.y + label.height < below.y);
+    assert.equal(await page.locator(':focus strong').textContent(), 'Flower in Bloom');
+  });
+
   await t.test('four-way focus stays in bounds and Back restores the selected tile', async () => {
     for (const [key, index] of [['Left', 0], ['Down', 3], ['Right', 4], ['Up', 1], ['Right', 2], ['Right', 2], ['Left', 1], ['Down', 4]]) {
       await press('Arrow' + key);
@@ -206,6 +219,70 @@ test('packaged library, remote controls and playback', { timeout: 60000 }, async
     assert.ok(await video.evaluate(v => v.paused && !v.hasAttribute('src')));
     await page.click('#back');
     await remote(10009);
+    assert.ok(await page.evaluate(() => window.exited));
+  });
+
+  const catalog = readFileSync(resolve(app, 'clips.js'), 'utf8');
+  let fixture;
+  await page.route('**/clips.js', route => route.fulfill({
+    contentType: 'application/javascript', body: fixture
+  }));
+
+  await t.test('empty curation at startup keeps the complete offline library', async () => {
+    fixture = catalog.replace(/const topVideos = \[[\s\S]*?\];/, 'const topVideos = [];');
+    assert.notEqual(fixture, catalog);
+    await page.reload();
+    assert.equal(await page.getByRole('heading', { name: 'Top Videos' }).count(), 0);
+    assert.equal(await tiles.count(), 6);
+    for (const code of [40, 39, 13]) await remote(code);
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
+    await remote(10009);
+    assert.equal(await page.locator(':focus strong').textContent(), 'Neon Horizon');
+  });
+
+  await t.test('Right stops at a partial row even when catalog order matches display order', async () => {
+    fixture = catalog + '\nclips.splice(2, 1);';
+    await page.reload();
+    await remote(39);
+    await remote(39);
+    assert.equal(await page.locator(':focus strong').textContent(), 'City Road');
+    await remote(40);
+    assert.equal(await page.locator(':focus strong').textContent(), 'Neon Horizon');
+  });
+
+  await t.test('uneven sections follow visual rows and restore the reordered selection', async () => {
+    // Leave Flower and Passing Traffic above City Road, Neon Horizon and City Walk.
+    fixture = catalog + '\nclips.splice(2, 1); topVideos[0] = clips[1];';
+    await page.reload();
+    assert.deepEqual(await page.locator('#library-tiles strong').allTextContents(),
+      ['Flower in Bloom', 'Passing Traffic']);
+    const check = async (key, title) => {
+      await press('Arrow' + key);
+      assert.equal(await page.locator(':focus strong').textContent(), title, key);
+    };
+    await check('Right', 'Passing Traffic');
+    await check('Right', 'Passing Traffic');
+    await check('Down', 'Neon Horizon');
+    await check('Right', 'City Walk');
+    await check('Up', 'Passing Traffic');
+    await check('Down', 'Neon Horizon');
+    await check('Left', 'City Road');
+    await check('Left', 'City Road');
+    await remote(13);
+    await page.getByText('Video unavailable').waitFor();
+    assert.equal(await page.locator('main h1').textContent(), 'City Road');
+    await remote(10009);
+    assert.equal(await page.locator(':focus strong').textContent(), 'City Road');
+    await check('Up', 'Flower in Bloom');
+  });
+
+  await t.test('empty catalog ignores selection and allows Back', async () => {
+    fixture = catalog + '\nclips.length = 0;';
+    await page.reload();
+    assert.equal(await tiles.count(), 0);
+    assert.equal(await page.getByRole('heading', { name: 'Top Videos' }).count(), 0);
+    for (const code of [40, 13, 415, 10009]) await remote(code);
+    assert.ok(await video.isHidden());
     assert.ok(await page.evaluate(() => window.exited));
   });
   assert.deepEqual(errors, []);
